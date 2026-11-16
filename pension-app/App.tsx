@@ -1,34 +1,28 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { project, type Inputs } from './src/calc/projection';
-import { UK_RULES, defaultStatePensionAge } from './src/calc/ukRules';
-import { NumberField } from './src/ui/NumberField';
-import { PotChart } from './src/ui/PotChart';
-import { gbp, useTheme, type Theme } from './src/ui/theme';
+import { defaultPlan, derive, restore, snapshot, type Plan } from './src/model/derive';
+import { LABEL, ORDER, RLS, gbp } from './src/model/model';
+import { AnalysisTab } from './src/tabs/AnalysisTab';
+import { GrowthTab } from './src/tabs/GrowthTab';
+import { LaterTab } from './src/tabs/LaterTab';
+import { MoneyTab } from './src/tabs/MoneyTab';
+import { PlanTab } from './src/tabs/PlanTab';
+import { SpendTab } from './src/tabs/SpendTab';
+import { C, SERIF } from './src/ui/kit';
 
-const STORAGE_KEY = 'inputs.v1';
-
-const DEFAULTS: Inputs = {
-  currentAge: 35,
-  retirementAge: 67,
-  planToAge: 95,
-  currentPot: 30_000,
-  salary: 38_000,
-  employeePct: 5,
-  employerPct: 3,
-  growthPct: 5,
-  chargesPct: 0.75,
-  inflationPct: 2,
-  salaryGrowthPct: 3,
-  retirementGrowthPct: 4,
-  takeTaxFreeCash: true,
-  includeStatePension: true,
-  statePensionAge: defaultStatePensionAge(35),
-  statePensionAnnual: Math.round(UK_RULES.fullStatePensionAnnual),
-};
+const STORAGE_KEY = 'plan.v1';
+const TABS = [
+  ['plan', 'Plan'],
+  ['growth', 'Growth'],
+  ['spend', 'Lifestyle'],
+  ['money', 'Money'],
+  ['later', 'Later life'],
+  ['analysis', 'Analysis'],
+] as const;
+type TabId = (typeof TABS)[number][0];
 
 export default function App() {
   return (
@@ -39,219 +33,113 @@ export default function App() {
 }
 
 function Calculator() {
-  const t = useTheme();
-  const [inputs, setInputs] = useState<Inputs>(DEFAULTS);
+  const [s, setS] = useState<Plan>(defaultPlan);
+  // The sums take a moment on a phone, so they follow the typing after a short pause.
+  const [settled, setSettled] = useState<Plan>(s);
   const [loaded, setLoaded] = useState(false);
-  const [showAssumptions, setShowAssumptions] = useState(false);
-  /** Follow the default State Pension age until the user sets their own. */
-  const statePensionAgeEdited = useRef(false);
+  const [tab, setTab] = useState<TabId>('plan');
+  const [asap, setAsap] = useState('');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((saved) => {
-        if (saved) {
-          setInputs({ ...DEFAULTS, ...JSON.parse(saved) });
-          statePensionAgeEdited.current = true;
-        }
+        if (!saved) return;
+        const plan = restore(JSON.parse(saved));
+        setS(plan);
+        setSettled(plan);
       })
       .catch(() => {})
       .finally(() => setLoaded(true));
   }, []);
 
   useEffect(() => {
-    if (!loaded) return;
-    const timer = setTimeout(() => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(inputs)).catch(() => {}), 400);
+    if (s === settled) return;
+    const timer = setTimeout(() => setSettled(s), 140);
     return () => clearTimeout(timer);
-  }, [inputs, loaded]);
+  }, [s, settled]);
 
-  const set = <K extends keyof Inputs>(key: K, value: Inputs[K]) =>
-    setInputs((prev) => {
-      const next = { ...prev, [key]: value };
-      if (key === 'currentAge' && !statePensionAgeEdited.current) {
-        next.statePensionAge = defaultStatePensionAge(next.currentAge);
-      }
-      if (key === 'statePensionAge') statePensionAgeEdited.current = true;
-      return next;
-    });
+  useEffect(() => {
+    if (!loaded) return;
+    const timer = setTimeout(() => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot(s))).catch(() => {}), 600);
+    return () => clearTimeout(timer);
+  }, [s, loaded]);
 
-  const reset = () => {
-    statePensionAgeEdited.current = false;
-    setInputs(DEFAULTS);
+  const set = useCallback((patch: Plan) => setS((prev) => ({ ...prev, ...patch })), []);
+  const d = useMemo(() => derive(settled), [settled]);
+
+  const go = (next: TabId) => {
+    setTab(next);
+    scroll.current?.scrollTo({ y: 0, animated: false });
   };
 
-  const result = useMemo(() => project(inputs), [inputs]);
-  const retirementAge = Math.max(inputs.currentAge, inputs.retirementAge);
-  const statePensionLater = inputs.includeStatePension && inputs.statePensionAge > retirementAge;
-  const headline = result.netIncomeWithStatePension;
+  const retireAsap = () => {
+    const live = derive(s);
+    const doable = live.ladder.filter((r) => r.both != null);
+    if (!doable.length) return setAsap('Nothing works before 75 yet — lower the target or save more.');
+    const soonest = Math.min(...doable.map((r) => r.both as number));
+    const best = doable.filter((r) => r.both === soonest).sort((x, y) => ORDER.indexOf(y.k) - ORDER.indexOf(x.k))[0];
+    set({ standard: best.k, customMonthly: '', retireAt: soonest });
+    setAsap(`${soonest} is the earliest you can stop — at the ${LABEL[best.k].toLowerCase()} standard, ${gbp(live.cost(RLS[best.k][live.hh]) / 12)} a month.`);
+  };
+
+  const props = { s, d, set };
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: t.bg }]} edges={['top', 'left', 'right']}>
-      <StatusBar style="auto" />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={[styles.title, { color: t.ink }]} accessibilityRole="header">
-            UK Pension Calculator
-          </Text>
-
-          <View style={[styles.hero, { backgroundColor: t.accent }]}>
-            <Text style={[styles.heroLabel, { color: t.onAccentMuted }]}>
-              Estimated retirement income{statePensionLater ? ` from age ${inputs.statePensionAge}` : ''}
-            </Text>
-            <Text style={[styles.heroValue, { color: t.onAccent }]}>{gbp(headline)} a year</Text>
-            <Text style={[styles.heroSub, { color: t.onAccent }]}>
-              {gbp(headline / 12)} a month after tax, in today's money
-            </Text>
-            {statePensionLater ? (
-              <Text style={[styles.heroNote, { color: t.onAccentMuted }]}>
-                {gbp(result.netIncomeBeforeStatePension)} a year from {retirementAge} until your State Pension starts
+    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <StatusBar style="dark" />
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={styles.tabsWrap}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs} accessibilityRole="tablist">
+            {TABS.map(([id, label]) => (
+              <Pressable key={id} onPress={() => go(id)} accessibilityRole="tab" accessibilityState={{ selected: tab === id }} style={[styles.tab, tab === id && styles.tabOn]}>
+                <Text style={[styles.tabText, tab === id && styles.tabTextOn]}>{label}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+        <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {tab === 'plan' ? (
+            <>
+              <Text style={styles.h1} accessibilityRole="header">
+                When can you stop working?
               </Text>
-            ) : null}
-            <View style={[styles.heroStats, { borderTopColor: 'rgba(255,255,255,0.25)' }]}>
-              <Stat t={t} label={`Pot at ${retirementAge}`} value={gbp(result.potAtRetirement)} />
-              <Stat t={t} label="Tax-free cash" value={gbp(result.taxFreeCash)} />
-              <Stat t={t} label="State Pension" value={gbp(result.statePension)} />
-            </View>
-          </View>
-
-          {result.warnings.map((warning) => (
-            <View key={warning} style={[styles.warning, { backgroundColor: t.warnBg }]}>
-              <Text style={[styles.warningText, { color: t.warnInk }]}>{warning}</Text>
-            </View>
-          ))}
-
-          <Card t={t} title="Your pot over time">
-            <PotChart rows={result.rows} retirementAge={retirementAge} potAtRetirement={result.potAtRetirement} taxFreeCash={result.taxFreeCash} />
-            <Text style={[styles.caption, { color: t.muted }]}>
-              Income is set so the pot lasts until age {Math.max(retirementAge + 1, inputs.planToAge)}.
-            </Text>
-          </Card>
-
-          <Card t={t} title="About you">
-            <NumberField label="Your age" value={inputs.currentAge} onChange={(v) => set('currentAge', v)} step={1} min={16} max={90} />
-            <NumberField label="Age you plan to retire" value={inputs.retirementAge} onChange={(v) => set('retirementAge', v)} step={1} min={50} max={90} />
-            <NumberField label="Salary before tax" value={inputs.salary} onChange={(v) => set('salary', v)} step={1000} prefix="£" suffix="a year" />
-          </Card>
-
-          <Card t={t} title="Your pension">
-            <NumberField label="Pension pot today" hint="Add up all your workplace and personal pensions." value={inputs.currentPot} onChange={(v) => set('currentPot', v)} step={1000} prefix="£" />
-            <NumberField label="You pay in" hint="Including tax relief." value={inputs.employeePct} onChange={(v) => set('employeePct', v)} step={0.5} max={100} suffix="% of salary" />
-            <NumberField label="Your employer pays in" value={inputs.employerPct} onChange={(v) => set('employerPct', v)} step={0.5} max={100} suffix="% of salary" />
-            <ToggleRow t={t} label="Take 25% tax-free cash at retirement" value={inputs.takeTaxFreeCash} onChange={(v) => set('takeTaxFreeCash', v)} />
-          </Card>
-
-          <Card t={t} title="State Pension">
-            <ToggleRow t={t} label="Include State Pension" value={inputs.includeStatePension} onChange={(v) => set('includeStatePension', v)} />
-            {inputs.includeStatePension ? (
-              <>
-                <NumberField label="State Pension age" hint="Check yours at gov.uk/state-pension-age." value={inputs.statePensionAge} onChange={(v) => set('statePensionAge', v)} step={1} min={60} max={75} />
-                <NumberField
-                  label="State Pension amount"
-                  hint={`The full amount is ${gbp(UK_RULES.fullStatePensionAnnual)} a year in ${UK_RULES.taxYear}. You need 35 qualifying years to get it.`}
-                  value={inputs.statePensionAnnual}
-                  onChange={(v) => set('statePensionAnnual', v)}
-                  step={100}
-                  prefix="£"
-                  suffix="a year"
-                />
-              </>
-            ) : null}
-          </Card>
-
-          <View style={[styles.card, { backgroundColor: t.card }]}>
-            <Pressable
-              onPress={() => setShowAssumptions((open) => !open)}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showAssumptions }}
-              style={styles.disclosure}
-            >
-              <Text style={[styles.cardTitle, { color: t.ink }]}>Assumptions</Text>
-              <Text style={[styles.disclosureAction, { color: t.saving }]}>{showAssumptions ? 'Hide' : 'Change'}</Text>
-            </Pressable>
-            {showAssumptions ? (
-              <>
-                <NumberField label="Investment growth before retirement" value={inputs.growthPct} onChange={(v) => set('growthPct', v)} step={0.5} max={15} suffix="% a year" />
-                <NumberField label="Investment growth in retirement" value={inputs.retirementGrowthPct} onChange={(v) => set('retirementGrowthPct', v)} step={0.5} max={15} suffix="% a year" />
-                <NumberField label="Charges" value={inputs.chargesPct} onChange={(v) => set('chargesPct', v)} step={0.05} max={5} suffix="% a year" />
-                <NumberField label="Inflation" value={inputs.inflationPct} onChange={(v) => set('inflationPct', v)} step={0.5} max={15} suffix="% a year" />
-                <NumberField label="Salary growth" value={inputs.salaryGrowthPct} onChange={(v) => set('salaryGrowthPct', v)} step={0.5} max={15} suffix="% a year" />
-                <NumberField label="Make the money last until age" value={inputs.planToAge} onChange={(v) => set('planToAge', v)} step={1} min={60} max={110} />
-              </>
-            ) : (
-              <Text style={[styles.caption, { color: t.muted }]}>
-                {inputs.growthPct}% growth, {inputs.chargesPct}% charges, {inputs.inflationPct}% inflation, lasting to age {inputs.planToAge}.
+              <Text style={styles.sub}>
+                Add your pensions, pick the lifestyle you want, and see the earliest age the money holds up — on your own, and as a household.
+                Everything is in today's money.
               </Text>
-            )}
-          </View>
-
-          <Pressable onPress={reset} accessibilityRole="button" style={styles.reset}>
-            <Text style={[styles.disclosureAction, { color: t.saving }]}>Reset to example figures</Text>
-          </Pressable>
-
-          <Text style={[styles.disclaimer, { color: t.muted }]}>
-            This is an estimate, not financial advice. It uses {UK_RULES.taxYear} tax rates for England, Wales and Northern Ireland and assumes
-            they rise with inflation. Investments can fall as well as rise, and tax rules can change. For free, impartial guidance see
-            MoneyHelper or, if you're over 50, Pension Wise.
-          </Text>
+              <PlanTab
+                {...props}
+                asap={asap}
+                onAsap={retireAsap}
+                onLoad={(plan) => {
+                  setS(plan);
+                  setAsap('');
+                }}
+              />
+            </>
+          ) : null}
+          {tab === 'growth' ? <GrowthTab {...props} /> : null}
+          {tab === 'spend' ? <SpendTab {...props} /> : null}
+          {tab === 'money' ? <MoneyTab {...props} /> : null}
+          {tab === 'later' ? <LaterTab {...props} /> : null}
+          {tab === 'analysis' ? <AnalysisTab {...props} /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-function Card({ t, title, children }: { t: Theme; title: string; children: ReactNode }) {
-  return (
-    <View style={[styles.card, { backgroundColor: t.card }]}>
-      <Text style={[styles.cardTitle, { color: t.ink }]} accessibilityRole="header">
-        {title}
-      </Text>
-      {children}
-    </View>
-  );
-}
-
-function Stat({ t, label, value }: { t: Theme; label: string; value: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={[styles.statLabel, { color: t.onAccentMuted }]}>{label}</Text>
-      <Text style={[styles.statValue, { color: t.onAccent }]} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
-    </View>
-  );
-}
-
-function ToggleRow({ t, label, value, onChange }: { t: Theme; label: string; value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <View style={styles.toggleRow}>
-      <Text style={[styles.toggleLabel, { color: t.ink }]}>{label}</Text>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: t.saving, false: t.line }} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  screen: { flex: 1 },
-  content: { padding: 16, paddingBottom: 48, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  title: { fontSize: 26, fontWeight: '700', marginTop: 8, marginBottom: 2 },
-  hero: { borderRadius: 20, padding: 20, gap: 4 },
-  heroLabel: { fontSize: 14, fontWeight: '600' },
-  heroValue: { fontSize: 34, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  heroSub: { fontSize: 15 },
-  heroNote: { fontSize: 14, lineHeight: 20, marginTop: 6 },
-  heroStats: { flexDirection: 'row', gap: 12, marginTop: 14, paddingTop: 14, borderTopWidth: 1 },
-  stat: { flex: 1, gap: 2 },
-  statLabel: { fontSize: 13 },
-  statValue: { fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  warning: { borderRadius: 12, padding: 12 },
-  warningText: { fontSize: 14, lineHeight: 20 },
-  card: { borderRadius: 16, padding: 16, gap: 16 },
-  cardTitle: { fontSize: 18, fontWeight: '700' },
-  caption: { fontSize: 13, lineHeight: 18 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48 },
-  toggleLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
-  disclosure: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-  disclosureAction: { fontSize: 15, fontWeight: '600' },
-  reset: { alignItems: 'center', justifyContent: 'center', minHeight: 48 },
-  disclaimer: { fontSize: 13, lineHeight: 19 },
+  screen: { flex: 1, backgroundColor: C.paper },
+  tabsWrap: { borderBottomWidth: 1, borderBottomColor: C.line, backgroundColor: C.paper },
+  tabs: { paddingHorizontal: 10, paddingVertical: 8, gap: 6 },
+  tab: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#dfe6e4' },
+  tabOn: { backgroundColor: C.go },
+  tabText: { fontSize: 14, color: C.soft },
+  tabTextOn: { color: '#ffffff', fontWeight: '600' },
+  content: { paddingHorizontal: 14, paddingTop: 16, paddingBottom: 48, width: '100%', maxWidth: 620, alignSelf: 'center' },
+  h1: { fontFamily: SERIF, fontSize: 25, lineHeight: 30, fontWeight: '600', color: C.ink, marginBottom: 4 },
+  sub: { color: C.soft, fontSize: 13.5, lineHeight: 19, marginBottom: 4 },
 });

@@ -1,23 +1,31 @@
 # UK Pension Calculator
 
-An Expo (React Native) app that projects a UK defined contribution pension pot and
-the retirement income it could pay, in today's money, alongside the State Pension.
+An Expo (React Native) app that answers "when can you stop working?": add pensions and
+savings, pick a retirement living standard, and see the earliest age the money holds up,
+for one person or a couple. Everything is in today's money.
+
+Six tabs: Plan, Growth, Lifestyle, Money, Later life and Analysis.
 
 ## Run it
 
 ```bash
 npm install
 npm start          # scan the QR code with Expo Go on an Android phone
-npm test           # calculator unit tests
+npm test           # model unit tests
 npm run typecheck
 ```
 
 ## Where things live
 
-- `src/calc/ukRules.ts`: tax-year figures (State Pension, allowances, tax bands). Review every April.
-- `src/calc/projection.ts`: the projection and drawdown maths.
-- `src/calc/tax.ts`: income tax (England, Wales and Northern Ireland bands).
-- `App.tsx`, `src/ui/`: the screen.
+- `src/model/model.ts`: the figures (living standards, State Pension, tax bands, allowances)
+  and the projection maths. Review the figures every April.
+- `src/model/derive.ts`: the default plan, save/restore, and everything the screens show,
+  worked out from the plan in one place.
+- `src/tabs/`: one file per tab.
+- `src/ui/`: shared controls and the chart.
+
+The plan is stored on the device only (AsyncStorage). It can be shared or copied as text
+from the Plan tab and loaded back in.
 
 ## Build for Android
 

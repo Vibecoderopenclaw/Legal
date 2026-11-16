@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.vibecoderopenclaw.ukpension"
@@ -13,7 +13,7 @@
     "android": {
       "package": "com.vibecoderopenclaw.ukpension",
       "adaptiveIcon": {
-        "backgroundColor": "#0E5F58",
+        "backgroundColor": "#276a58",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
