@@ -24,6 +24,11 @@ check them against this spec and fill any gaps rather than rebuilding them.
   2. Practice: `EA-Profiles/practice/<practice>.md` (e.g. M&A, Litigation)
   3. Partner/MD: `EA-Profiles/partners/<firstname-lastname>.md`
   4. This request: the skill asks for one-off changes
+- **Merge item by item, never section by section** (tested: a section-level merge
+  silently dropped the firm's brief sections and the firm's "EA must check anything
+  with clients" limit). `Key: value` replaces that key; `Add:` and `Skip:` change lists;
+  `Replace section:` is the only way to discard a section. Delegation "EA must check"
+  lists stack across all layers. If there's no partner file, ask which practice they're in.
 - **Hard rules** from every layer stack and can never be overridden. Partner
   profiles record **only where the partner differs** from the layers above.
 - Skills **ask only for what's missing**. When an EA gives the same instruction
@@ -131,11 +136,14 @@ until they're done:
 - [ ] Write the real `_firm-standard.md` with EA Ops (travel policy, spend limit, naming, templates)
 - [ ] Decide which practice files are needed
 - [ ] Onboard 2–3 pilot partners with exec-profile-manager and get their sign-off
-- [ ] Delete the fictional example partner
+- [ ] Delete the fictional example partner (`partners/jane-smith.md`)
+- [ ] Decide the travel spend limit: in testing, a £2,000 limit flagged every long-haul trip (consider a separate long-haul limit)
+- [ ] Conflicts check: skills can't query the conflicts system. Decide whether one is needed or if EA flags are enough
 
 **Testing**
 - [ ] Run every eval and record pass/fail
-- [ ] Rework the skills where the evals fail. Expect changes to the profile-merge step.
+- [ ] Rework the skills where the evals fail
+- [ ] Re-run the dry-run scenarios (MP-1, MP-3, MP-4, TP-1/2/4) on the real connector: so far they've only been tested against sample data
 
 **Pilot & beyond**
 - [ ] Record each pilot EA's baseline time per task before the pilot starts

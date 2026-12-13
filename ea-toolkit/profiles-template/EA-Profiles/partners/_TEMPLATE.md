@@ -6,6 +6,12 @@ Partner sign-off: <<date>> | Last reviewed: <<YYYY-MM>> | Next review: <<YYYY-MM
 > Record ONLY where this person differs from the firm standard and their
 > practice file. Leave a section out entirely if they follow the standard.
 > No secrets here (passport, card, loyalty logins). Use "see vault".
+>
+> How to write overrides (skills merge item by item):
+> - `Key: value` replaces that key from the firm/practice file (e.g. `Brief delivered: 17:00 day before`)
+> - `Add: …` adds an item; `Skip: …` removes one
+> - `Replace section:` discards the firm/practice section entirely (rarely needed)
+> - Delegation "EA must check" items ADD to the firm list; they never remove it
 
 ## Hard rules (never break, even if the EA asks)
 - <<e.g. No meetings before 09:30 Mon/Fri>>

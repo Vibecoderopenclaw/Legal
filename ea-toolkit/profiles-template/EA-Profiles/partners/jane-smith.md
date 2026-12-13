@@ -1,4 +1,4 @@
-# Jane Smith: Partner, M&A   (FICTIONAL EXAMPLE, delete before go-live)
+# Jane Smith: Partner, M&A   (FICTIONAL EXAMPLE: delete before go-live)
 Practice: m-and-a
 EA: Tom Lee (backup: Priya Shah)
 Partner sign-off: 2026-12-01 | Last reviewed: 2026-12 | Next review: 2027-03

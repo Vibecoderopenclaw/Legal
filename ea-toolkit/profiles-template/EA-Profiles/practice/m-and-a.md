@@ -7,7 +7,7 @@ Owner: <<Practice EA lead>> | Last reviewed: <<YYYY-MM>>
 - Data room access requests → always check with the partner.
 
 ## Meeting prep (overrides firm standard)
-- Add section: "Deal status" (stage, next milestone, counterparties' advisers)
+- Add: section "Deal status" (stage, next milestone, counterparties' advisers)
 - Brief delivered: by 17:00 the day before (deal calls move fast)
 
 ## Calendar

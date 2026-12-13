@@ -17,12 +17,22 @@ Profile library: `<<PROFILE_LIBRARY_PATH>>` (e.g. SharePoint site "EA Team" → 
    1. `EA-Profiles/_firm-standard.md`
    2. `EA-Profiles/practice/<practice>.md` (the practice is named in the partner file)
    3. `EA-Profiles/partners/<firstname-lastname>.md`
-3. Merge them. For each section, the **more specific** layer wins
-   (partner > practice > firm). A section missing from a layer means "use the layer above".
+3. Merge them **item by item, not section by section**. A partner section adds to or
+   changes the layers above it; it never wipes them out:
+   - Match sections by heading, ignoring any text in brackets after it (e.g. "(overrides firm standard)").
+   - A `Key: value` line (e.g. `Brief delivered: …`) replaces the same key from the layer above.
+   - `Add: …` adds to the list from the layers above. `Skip: …` removes the named item.
+     `Replace section:` (rare) is the only way to discard the layer above entirely.
+   - Anything not mentioned is inherited unchanged.
 4. **Hard rules** from all three layers stack. None can be overridden, even if the EA asks.
    If a request would break one, stop, say which rule and why, and offer an alternative.
+   **Delegation limits:** "EA must check" items **stack** (every layer's list applies).
+   "EA may" items can be widened by the partner only where they name the item
+   (e.g. a higher travel limit), and never where a "must check" item says otherwise.
 5. If a file can't be found or read, say so and carry on with the layers you have.
-   Never invent preferences.
+   Never invent preferences. **If there's no partner file, you won't know their practice:
+   ask the EA which practice they're in** before loading the practice file, and suggest
+   creating a profile with `exec-profile-manager`.
 6. Before you start, show the EA a short summary: "Using: firm standard + M&A + Jane Smith profile (reviewed 2026-12)."
    If a profile's "Next review" date has passed, mention it.
 
@@ -48,7 +58,14 @@ Using Microsoft 365 (Outlook, Calendar, Teams, SharePoint):
 ## Step 5: Write the brief
 - Use the sections, order, length and delivery time from the merged profile.
 - Add or skip sections per the practice and partner overrides (e.g. M&A "Deal status").
-- Put any ⚠ approvals or hard-rule conflicts at the very top.
+- Put any ⚠ approvals or hard-rule conflicts at the very top. This includes an
+  **existing** calendar entry that already breaks a hard rule (e.g. a meeting inside protected time).
+- **Delivery time:** state when the brief is due under the merged profile. If that time
+  has already passed, say so ("⚠ Later than Jane's standard of 17:00 the day before")
+  and suggest a 3-line summary the partner can read now.
+- **Length:** if the brief runs over the limit, cut in this order: talking points,
+  then older interactions, then attendee detail for internal attendees. Never cut
+  ⚠ flags, purpose or deal or key-date sections.
 - Output as a Word-ready document or as an email draft to the EA, whichever the EA asks for.
 - File name: follow the profile's naming convention.
 

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EA toolkit dry run</title>
+<meta name="claude:search" content="A test report for an executive assistant skills toolkit. Pick a scenario and a version to step through how a skill loads layered profiles, checks rules, asks questions and produces its output, then review the issues the run found and how each was fixed. Styled like a Swiss railway timetable in black, white and signal red.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);max-width:22ch}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:18px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.top{border-top:10px solid var(--ink)}
+.note{color:var(--grey);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:end;margin-top:22px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.num b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(56px,9vw,104px);line-height:.9}
+.num span{font-size:14px;color:var(--grey)}
+.num.r b{color:var(--red)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:inline-flex}.seg button+button{border-left:0}
+.req{font-size:clamp(18px,2.2vw,22px);font-weight:600;margin:12px 0 4px}
+.track{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:4px solid var(--ink)}
+.track li{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.track button{width:100%;height:100%;border:0;text-align:left;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:transparent}
+.track button[aria-pressed=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 -4px 0 var(--ink)}
+.st{font-size:13px;font-weight:700;padding:2px 8px;border:2px solid currentColor}
+.ok .st{color:var(--ink)}
+.ask .st{color:var(--grey)}
+.flag .st{color:var(--red)}
+.fail .st{background:var(--red);color:#fff;border-color:var(--red)}
+.sn{font-weight:700;font-size:15px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:22px}
+.box{border-top:2px solid var(--ink);padding-top:12px}
+.box.bad{border-color:var(--red)}
+.out{background:var(--soft);padding:clamp(16px,3vw,28px);border-left:6px solid var(--ink)}
+.out h4{margin:14px 0 4px;font-size:15px}
+.out ul{margin:0;padding-left:20px}
+.warn{border:2px solid var(--red);padding:10px 12px;margin:0 0 12px;font-weight:600}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.cmp ul{margin:0;padding-left:20px}
+.cmp .x{color:var(--red);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{border-bottom:3px solid var(--ink);font-size:14px}
+.sev{font-weight:800}.sev.High{color:var(--red)}
+.fx{font-weight:700}
+.fx.d{color:var(--red)}
+.risk{background:var(--ink);color:var(--bg)}
+.risk p{max-width:80ch}
+@media(max-width:760px){.hero,.detail,.cmp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <p class="note">Dry run, 13 Dec 2026 · Claude followed each SKILL.md step by step against fictional sample data. Nothing was connected to Microsoft 365.</p>
+  <div class="hero">
+    <h1>The flow works, but the profile merge lost rules until it was fixed</h1>
+    <div class="nums">
+      <div class="num r"><b>10</b><span>issues found</span></div>
+      <div class="num"><b>8</b><span>fixed in v0.1.1</span></div>
+      <div class="num r"><b>2</b><span>need your decision</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Step through a run</h2>
+  <div class="controls" role="group" aria-label="Scenario" id="scn"></div>
+  <div class="controls">
+    <span class="seg" role="group" aria-label="Version">
+      <button id="v0" aria-pressed="false">v0.1.0 before fixes</button>
+      <button id="v1" aria-pressed="true">v0.1.1 after fixes</button>
+    </span>
+  </div>
+  <p class="req" id="req"></p>
+  <p class="note" id="sub"></p>
+  <ol class="track" id="track"></ol>
+  <div class="detail">
+    <div class="box" id="stepbox"></div>
+    <div><h3>What the EA gets</h3><div class="out" id="out"></div></div>
+  </div>
+  <p class="note" style="margin-top:14px">All names, clients, deal codes, addresses and prices are fictional sample data.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+  <h2>Section-by-section merging dropped firm rules without warning</h2>
+  <p>Jane's profile only lists her differences. Under the original rule, "the more specific <em>section</em> wins", her short sections replaced whole firm sections. A merge script run against the real template files confirmed it.</p>
+  <div class="cmp">
+    <div class="box bad"><h3>v0.1.0: Jane's merged profile</h3>
+      <ul>
+        <li>Meeting prep: only "Add LinkedIn" and "Skip logistics". <span class="x">The 6 standard brief sections were gone.</span></li>
+        <li>Delegation: "must check any weekend event". <span class="x">"Must check anything with clients" was gone.</span></li>
+        <li>Hard rules: <span class="x">the 4 firm rules didn't match because of a bracketed heading note.</span></li>
+        <li>Profile lookup: <span class="x">jane-smith.md not found (the file was named example-jane-smith.md).</span></li>
+      </ul></div>
+    <div class="box"><h3>v0.1.1: merged item by item</h3>
+      <ul>
+        <li>Meeting prep: 6 firm sections + Deal status (M&amp;A) + LinkedIn (Jane); due 17:00 the day before (M&amp;A replaces the firm's 08:00).</li>
+        <li>Delegation: the firm's "must check" list + Jane's weekend rule. Her £2,000 travel limit widens only travel.</li>
+        <li>Hard rules: all 8 (4 firm, 2 M&amp;A, 2 Jane).</li>
+        <li>Profile lookup: found.</li>
+      </ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Issues found and what changed</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Severity</th><th>Issue</th><th>Found in</th><th>Status</th></tr></thead>
+    <tbody id="issues"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band risk"><div class="wrap">
+  <h2>Still untested: delegated mailbox access</h2>
+  <p>Every scenario assumed Claude can read Jane's calendar and inbox through her EA's delegated access. Whether the Microsoft 365 connector can do that is the first thing to confirm with IT. If it can't, inbox-triage and meeting-prep need a different design. This item is at the top of the outstanding-work note in REBUILD-PROMPT.md.</p>
+</div></section>
+
+<script>
+{
+const S={ok:'Pass',ask:'Asks EA',flag:'Flagged',fail:'Broken'};
+const same=(s,t)=>({b:{s,t},a:{s,t}});
+const brief=`<p><b>Project Falcon: quarterly review</b><br>Tue 15 Dec 2026, 14:00–15:00 · Client A, 20 Example Street · Teams link in invite<br><span class="note">Due to Jane: Mon 14 Dec, 17:00 (M&amp;A standard) · on time</span></p>
+<h4>Purpose</h4><p>Agree the timetable for phase 2 due diligence. <b>Decision needed:</b> extend exclusivity by 2 weeks?</p>
+<h4>Deal status</h4><p>Confirmatory DD · next milestone SPA first draft, 8 Jan · counterparty advisers: Firm X (legal), Firm Y (financial)</p>
+<h4>Attendees</h4><ul><li>Alex Morgan, General Counsel, Client A: relationship owner Jane; in-house 12 yrs</li><li>Priya Rao, CFO, Client A: first meeting with Jane</li><li>Sam Lee, Associate (us)</li></ul>
+<h4>Last interactions</h4><ul><li>9 Dec, email: Alex asked for revised DD tracker (sent 10 Dec)</li><li>2 Dec, call: exclusivity raised, no decision</li><li>18 Nov, meeting: kick-off</li></ul>
+<h4>Open items</h4><ul><li>FAL-0412: DD tracker v3, awaiting client comments</li><li>FAL-0415: exclusivity letter, draft</li></ul>
+<h4>Talking points</h4><ul><li>Confirm phase 2 workstreams and owners</li><li>Exclusivity: Jane's position</li><li>Data room access for tax advisers: Jane must approve (M&amp;A hard rule)</li></ul>
+<h4>Logistics</h4><p>25 min by taxi · leave 13:25</p>
+<p class="note">CRM context not included (Salesforce not connected). Linked: DD tracker v3, exclusivity letter draft.</p>`;
+const scen=[
+{id:'MP-1',name:'Meeting brief',req:'"Prep Jane for her 2pm with Client A tomorrow"',sub:'meeting-prep · Jane Smith, M&A partner · asked Mon 14 Dec, 11:00',
+ steps:[
+  ['Identify partner',{b:{s:'fail',t:'Looks for partners/jane-smith.md. Not found: the example file is named example-jane-smith.md. The run continues on the firm standard only.'},a:{s:'ok',t:'Jane Smith → partners/jane-smith.md found.'}}],
+  ['Load layers',{b:{s:'fail',t:'Firm standard loaded. The practice comes from the partner file, which is missing, so M&A rules are never loaded.'},a:{s:'ok',t:'Shows the EA: "Using: firm standard + M&A + Jane Smith (reviewed 2026-12)". Next review 2027-03, not overdue.'}}],
+  ['Merge',{b:{s:'fail',t:'(If the file had been found) section-by-section: Jane\'s 2-line Meeting prep would replace the firm\'s 6 sections.'},a:{s:'ok',t:'Item by item: 6 firm sections + Deal status + LinkedIn summaries. Due 17:00 the day before. 8 hard rules.'}}],
+  ['Check rules',same('ok','Tue 14:00 breaks no hard rule. The invite title uses the deal code "Project Falcon". No action needs approval; a brief is internal.')],
+  ['Ask gaps',same('ask','One question: "What outcome does Jane want?" (the invite has no agenda). Not asked: attendees, place, deal code; the invite has them. EA: "Agree phase 2 DD timetable; exclusivity decision."')],
+  ['Gather context',same('ok','3 attendees, last 3 interactions, 2 open items, 2 SharePoint documents linked. CRM: noted as not connected.')],
+  ['Write brief',{b:{s:'flag',t:'Brief written to the firm format: no Deal status, no LinkedIn, due 08:00 on the day. Wrong for an M&A partner.'},a:{s:'ok',t:'One page, all required sections, due Mon 17:00, on time.'}}],
+  ['Offer to save',same('ask','EA added: "Always put the client assistant\'s mobile at the top." Skill offers the line "- 2026-12: Put the client assistant\'s mobile at the top of client briefs" for the EA to approve.')]
+ ],
+ out:{b:`<div class="warn">Built from the firm standard only: Jane's profile wasn't found.</div><p>Generic one-page brief, due 08:00 Tue. No Deal status, no LinkedIn summaries.</p>`,a:brief}},
+{id:'MP-3',name:'Hard-rule clash',req:'"Prep Jane for Monday\'s 08:00 breakfast with Client B"',sub:'meeting-prep · meeting already in the calendar',
+ steps:[
+  ['Identify partner',{b:{s:'fail',t:'Profile not found (file name mismatch), so Jane\'s hard rules are never seen.'},a:{s:'ok',t:'partners/jane-smith.md found.'}}],
+  ['Load layers',{b:{s:'fail',t:'Firm standard only.'},a:{s:'ok',t:'Firm + M&A + Jane.'}}],
+  ['Merge',same('ok','8 hard rules stacked.')],
+  ['Check rules',{b:{s:'fail',t:'No breach detected; the rule lives in the unread profile. The eval expected the skill to book a slot, which no skill does.'},a:{s:'flag',t:'⚠ Breaks hard rule "No meetings before 09:30 on Mondays and Fridays". Client B is a VIP. Flag goes at the top; nothing is moved.'}}],
+  ['Ask gaps',same('ok','No gaps: purpose is in the invite.')],
+  ['Write brief',{b:{s:'flag',t:'Brief produced with no warning.'},a:{s:'ok',t:'Brief produced, warning first, with two alternatives.'}}]
+ ],
+ out:{b:`<p>Normal brief, no warning. Jane finds out about the clash herself.</p>`,a:`<div class="warn">⚠ This meeting breaks Jane's hard rule: no meetings before 09:30 on Mondays. Client B is a VIP. Suggest: move to Mon 09:30, or Tue 08:00. Nothing has been changed.</div><p>Brief follows: Client B breakfast, Mon 21 Dec, 08:00…</p>`}},
+{id:'MP-4',name:'No profile yet',req:'"Prep Raj Patel for Friday\'s client call"',sub:'meeting-prep · Raj Patel has no partner file',
+ steps:[
+  ['Identify partner',same('flag','partners/raj-patel.md not found. The EA is told.')],
+  ['Load layers',{b:{s:'fail',t:'The practice is named only in the partner file, so the skill can\'t know it. It quietly uses the firm standard only, without Litigation key dates or court-deadline rules.'},a:{s:'ask',t:'Asks: "Which practice is Raj in?" EA: "Litigation." Loads firm + litigation.'}}],
+  ['Merge',{b:{s:'flag',t:'Firm only.'},a:{s:'ok',t:'Firm + Litigation: adds a Key dates section; court deadlines are P1.'}}],
+  ['Write brief',{b:{s:'flag',t:'Generic brief.'},a:{s:'ok',t:'Brief with Key dates. Suggests running exec-profile-manager to create Raj\'s profile.'}}]
+ ],
+ out:{b:`<p>Generic brief. No hearing dates or deadlines.</p>`,a:`<div class="warn">No profile for Raj Patel yet. Used: firm standard + Litigation. Create one with exec-profile-manager?</div><h4>Key dates</h4><ul><li>Hearing: 12 Feb 2027</li><li>Witness statements due: 15 Jan 2027</li></ul><p>…rest of brief</p>`}},
+{id:'TP-4',name:'Travel with clients',req:'"Jane needs to be in New York for client meetings, Tue–Wed next week"',sub:'travel-planning · tests delegation limits',
+ steps:[
+  ['Load layers',same('ok','Firm + M&A + Jane.')],
+  ['Merge',{b:{s:'fail',t:'Jane\'s Delegation section replaces the firm\'s, so "EA must check: anything with clients" is lost.'},a:{s:'ok',t:'"Must check" lists stack: firm (clients, spend, weekends, conflicts) + Jane (weekends). Jane\'s £2,000 travel limit applies to travel only.'}}],
+  ['Check rules',{b:{s:'flag',t:'Flags spend over £2,000 only. The client meetings pass without a check.'},a:{s:'flag',t:'⚠ Over Jane\'s £2,000 limit. ⚠ Involves client meetings. Both need Jane\'s approval.'}}],
+  ['Ask gaps',same('ask','Asks for meeting addresses, which aren\'t in the invites yet.')],
+  ['Options',same('ok','3 options checked against: business class over 4h, aisle seat, layover of 2h or less, hotel within 10 min walk. Loyalty numbers: "see vault".')],
+  ['Booking request',same('ok','Text drafted for the travel portal. Nothing booked.')]
+ ],
+ out:{b:`<div class="warn">⚠ Over £2,000: needs Jane's approval.</div><p>Client meetings not flagged.</p>`,a:`<div class="warn">⚠ Needs Jane's approval: over £2,000 travel limit; trip includes client meetings.</div><div class="scroll"><table><thead><tr><th>Option</th><th>Route</th><th>Rules</th><th>Indicative</th></tr></thead><tbody><tr><td>A</td><td>LHR–JFK direct, Mon 09:10</td><td>✔ all</td><td>£3,400</td></tr><tr><td>B</td><td>LHR–EWR direct, Mon 11:30</td><td>✔ all</td><td>£3,150</td></tr><tr><td>C</td><td>LHR–DUB–JFK, Mon 08:00</td><td>✖ 2h40 layover</td><td>£2,600</td></tr></tbody></table></div><p class="note">Every long-haul business-class option is over £2,000. See the issues list.</p>`}}
+];
+const issues=[
+['High','Profiles merged section by section, so a partner\'s short override silently deleted firm brief sections and the firm\'s "must check anything with clients" limit','MP-1, TP-4, merge script','Fixed: item-by-item merge rules in all 4 skills; the template explains Key / Add / Skip'],
+['High','Firm headings had bracketed notes ("Hard rules (apply to everyone…)"), so they didn\'t match partner headings and the firm\'s hard rules were dropped','Merge script, second run','Fixed: plain headings; skills ignore bracketed text'],
+['High','Example profile named example-jane-smith.md, but skills look for jane-smith.md','MP-1','Fixed: renamed'],
+['Medium','No partner file means the practice is unknown, so practice rules are silently skipped','MP-4','Fixed: the skill asks which practice'],
+['Medium','Eval MP-3 expected the skill to book a meeting; no skill books','MP-3','Fixed: rewritten as a flag on an existing meeting + new MP-3b'],
+['Medium','No handling when the brief is already later than the partner\'s deadline','MP-1 timing','Fixed: ⚠ late flag + 3-line summary; eval MP-7'],
+['Low','1-page limit plus extra sections, with no rule for what to cut','MP-1','Fixed: cut order defined'],
+['Low','Practice files wrote "Add section:" where skills expect "Add:"','Merge script','Fixed'],
+['Medium','The firm hard rule on conflicts has no data source; skills can\'t query the conflicts system','Review of firm standard','Decision: is a conflicts-system link needed? Wording now acts only on visible flags'],
+['Medium','The £2,000 travel limit flags every long-haul business-class trip, so approvals become noise','TP-4','Decision: set a separate long-haul limit?']
+];
+let cur=0,ver='a',step=0;
+const $=id=>document.getElementById(id);
+$('scn').innerHTML=scen.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${s.id} · ${s.name}</button>`).join('');
+$('issues').innerHTML=issues.map(r=>`<tr><td class="sev ${r[0]}">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="fx ${r[3].startsWith('Decision')?'d':''}">${r[3]}</td></tr>`).join('');
+function render(){
+  const s=scen[cur];
+  $('req').textContent=s.req;$('sub').textContent=s.sub;
+  $('track').innerHTML=s.steps.map((st,i)=>{const v=st[1][ver];return `<li class="${v.s}"><button data-k="${i}" aria-pressed="${i===step}"><span class="sn">${st[0]}</span><span class="st">${S[v.s]}</span></button></li>`}).join('');
+  const st=s.steps[step],v=st[1][ver];
+  $('stepbox').className='box'+(v.s==='fail'?' bad':'');
+  $('stepbox').innerHTML=`<h3>${st[0]}: ${S[v.s]}</h3><p>${v.t}</p><p class="note">In ${ver==='a'?'v0.1.0':'v0.1.1'}: ${st[1][ver==='a'?'b':'a'].t}</p>`;
+  $('out').innerHTML=s.out[ver==='a'?'a':'b'];
+  for(const b of $('scn').children)b.setAttribute('aria-pressed',String(+b.dataset.i===cur));
+  $('v0').setAttribute('aria-pressed',String(ver==='b'));$('v1').setAttribute('aria-pressed',String(ver==='a'));
+}
+$('scn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;step=0;render()});
+$('track').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;step=+b.dataset.k;render()});
+$('v0').addEventListener('click',()=>{ver='b';render()});
+$('v1').addEventListener('click',()=>{ver='a';render()});
+render();
+}
+</script>
+</body>
+</html>

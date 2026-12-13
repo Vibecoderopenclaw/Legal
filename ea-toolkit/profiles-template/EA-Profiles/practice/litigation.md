@@ -7,7 +7,7 @@ Owner: <<Practice EA lead>> | Last reviewed: <<YYYY-MM>>
 - Never move a hearing-related meeting without partner approval.
 
 ## Meeting prep (overrides firm standard)
-- Add section: "Key dates" (next hearing, filing deadlines, limitation dates)
+- Add: section "Key dates" (next hearing, filing deadlines, limitation dates)
 
 ## Inbox triage
 - Court, tribunal and opposing-counsel emails → Priority 1

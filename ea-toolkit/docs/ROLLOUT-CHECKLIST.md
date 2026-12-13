@@ -12,7 +12,7 @@
 - [ ] Set `<<PROFILE_LIBRARY_PATH>>` in every `skills/*/SKILL.md`
 - [ ] Write `_firm-standard.md` with EA Ops
 - [ ] Write practice files that are needed (delete any that are not)
-- [ ] Delete `partners/example-jane-smith.md`
+- [ ] Delete `partners/jane-smith.md`
 - [ ] Onboard 2–3 pilot partners via `exec-profile-manager`
 - [ ] Package and upload skills (`scripts/package-skills.sh`)
 

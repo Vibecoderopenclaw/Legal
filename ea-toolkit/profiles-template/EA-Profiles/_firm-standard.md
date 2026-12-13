@@ -5,11 +5,12 @@ Status: READ-ONLY for EAs. Changes go through the EA Ops lead.
 > This is the default for every partner/MD. Practice files and partner
 > profiles record only how they DIFFER from this file.
 
-## Hard rules (apply to everyone, cannot be overridden)
+## Hard rules
+> Apply to everyone and cannot be overridden.
 - Never send, accept, book or pay for anything without EA confirmation.
 - Never put client matter details in calendar invite titles. Use the matter code.
 - Never store passport numbers, card numbers or loyalty passwords in profiles.
-- Conflicts or sensitive-client flags → stop and escalate to the partner.
+- If the EA, an email or a document flags a conflict or a sensitive client → stop and escalate to the partner. (Skills can't query the conflicts system yet. They act only on flags they can see.)
 
 ## Communication
 - Tone: professional, concise, UK English (<<adjust>>)
@@ -50,7 +51,6 @@ Status: READ-ONLY for EAs. Changes go through the EA Ops lead.
 - Priority 3: internal admin, newsletters
 - Response target: P1 same day, P2 within 24h, P3 weekly digest
 
-## Delegation limits (default)
+## Delegation limits
 - EA may: accept internal meetings, book travel within policy
-- EA must check: anything with clients, any spend over <<£/$ amount>>,
-  weekend or evening events, anything mentioning a conflict
+- EA must check: anything with clients, any spend over <<£/$ amount>>, weekend or evening events, anything mentioning a conflict
