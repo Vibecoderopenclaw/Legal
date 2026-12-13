@@ -106,6 +106,18 @@ profile falling back to firm + practice; a learned preference being offered;
 travel over the spend limit being flagged; a weekend event being flagged; client
 replies drafted for the partner to send; a secret in a profile being flagged.
 
+### EA Desk dashboard (artifact)
+Also build a Claude artifact dashboard for EAs (dark frosted-glass look): partner
+picker; the partner's day as a timeline with filter pills (meetings, emails,
+travel, deadlines, tasks); today overview tiles (P1 emails, approvals waiting,
+tasks done, rules met %); active-task card with step progress; priority emails;
+views for tasks, inbox, merged partner profile and connections. Opening a task
+shows the skill's steps with Load / Pull / Ask / Claude / Check / Push / Learn
+actions. Use `db` for shared step progress, `sample` for drafting, and `mcp` with
+the Microsoft 365 connector's exact tool names for pulls (sample data until then).
+If I attached `ea-toolkit/dashboard/`, publish that page instead and follow
+DASHBOARD-SETUP.md.
+
 ## How to work
 1. Before building, ask me the setup questions in the note below that you can't
    answer yourself, all in **one** message.
@@ -144,6 +156,12 @@ until they're done:
 - [ ] Run every eval and record pass/fail
 - [ ] Rework the skills where the evals fail
 - [ ] Re-run the dry-run scenarios (MP-1, MP-3, MP-4, TP-1/2/4) on the real connector: so far they've only been tested against sample data
+
+**Dashboard (EA Desk)**
+- [ ] Publish the dashboard in the work environment and share it with the EA team only
+- [ ] Wire the Microsoft 365 tools (mail, calendar, files, optional drafts) as in DASHBOARD-SETUP.md
+- [ ] Test a pull of the PARTNER's inbox and calendar through delegation (the same risk as above)
+- [ ] Phase 2: build partners, events and tasks from SharePoint profiles + calendar instead of sample data
 
 **Pilot & beyond**
 - [ ] Record each pilot EA's baseline time per task before the pilot starts

@@ -1,4 +1,7 @@
 # Changelog
+## 0.2.0
+- Added: EA Desk dashboard artifact (dashboard/index.html) with pull/push steps, shared progress and Claude drafting; DASHBOARD-SETUP.md
+
 ## 0.1.1
 - Fixed: profile merge is now item by item (a section-level merge dropped firm sections and delegation checks)
 - Fixed: example profile renamed to jane-smith.md to match how skills look files up
