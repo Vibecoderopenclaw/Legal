@@ -3,6 +3,8 @@
 A starter framework for executive assistant (EA) skills on the Microsoft stack.
 Copy it into your work environment, change the placeholders, and pilot it.
 
+> **Rebuilding from scratch?** Paste `REBUILD-PROMPT.md` into Claude at work. It also carries the outstanding-work list for Claude to track.
+
 ## What's in the pack
 
 | Folder | What it is | Where it goes at work |
