@@ -106,17 +106,22 @@ profile falling back to firm + practice; a learned preference being offered;
 travel over the spend limit being flagged; a weekend event being flagged; client
 replies drafted for the partner to send; a secret in a profile being flagged.
 
-### EA Desk dashboard (artifact)
-Also build a Claude artifact dashboard for EAs (dark frosted-glass look): partner
-picker; the partner's day as a timeline with filter pills (meetings, emails,
-travel, deadlines, tasks); today overview tiles (P1 emails, approvals waiting,
-tasks done, rules met %); active-task card with step progress; priority emails;
-views for tasks, inbox, merged partner profile and connections. Opening a task
-shows the skill's steps with Load / Pull / Ask / Claude / Check / Push / Learn
-actions. Use `db` for shared step progress, `sample` for drafting, and `mcp` with
-the Microsoft 365 connector's exact tool names for pulls (sample data until then).
-If I attached `ea-toolkit/dashboard/`, publish that page instead and follow
-DASHBOARD-SETUP.md.
+### EA Desk dashboards (two artifacts from one source)
+Also build two Claude artifact dashboards (dark frosted-glass look) from one source:
+- **Live (day to day):** no sample data. It finds the partners linked to the signed-in
+  EA, or asks "Who do you support?" (name, role, practice, mailbox) and then scans that
+  partner's inbox and calendar. Tasks are created from the plugin's `standard-tasks.json`
+  (inbox triage daily, meeting prep per external meeting, travel and pack from email
+  subjects, profile setup when no profile). EAs can add tasks that weren't pulled, and
+  create **new task types** whose block is written back for `## Partner-specific tasks` in the
+  partner's .md (copy, or push to a separate `.pending-tasks.md`, never overwriting the profile).
+- **Test lab:** the same dashboard with fictional sample partners, the eval test cases
+  with shared Pass/Fail and notes, "Simulate a new EA", and a Test button per connector tool.
+Both have: a partner timeline with filters, overview tiles, an active task, priority emails,
+and task steps (Load / Pull / Ask / Do / Claude / Check / Push / Learn). Capabilities: `db`
+(shared partners, tasks, progress), `sample` (drafting), `user` (who the EA is), `mcp`
+(Microsoft 365 tools, exact names). If I attached `ea-toolkit/`, rebuild with
+`scripts/build-dashboards.py` and follow `dashboard/DASHBOARD-SETUP.md`.
 
 ## How to work
 1. Before building, ask me the setup questions in the note below that you can't
@@ -158,10 +163,12 @@ until they're done:
 - [ ] Re-run the dry-run scenarios (MP-1, MP-3, MP-4, TP-1/2/4) on the real connector: so far they've only been tested against sample data
 
 **Dashboard (EA Desk)**
-- [ ] Publish the dashboard in the work environment and share it with the EA team only
-- [ ] Wire the Microsoft 365 tools (mail, calendar, files, optional drafts) as in DASHBOARD-SETUP.md
-- [ ] Test a pull of the PARTNER's inbox and calendar through delegation (the same risk as above)
-- [ ] Phase 2: build partners, events and tasks from SharePoint profiles + calendar instead of sample data
+- [ ] Publish the test lab and the live dashboard as two artifacts; share live with the EA team only
+- [ ] Wire the Microsoft 365 tools (mail, calendar, files, optional profiles/drafts/writeFile) as in DASHBOARD-SETUP.md
+- [ ] In the test lab, test each tool against a PARTNER's inbox and calendar through delegation (the same risk as above)
+- [ ] Run the test lab cases (incl. ON-1, ON-2, CN-1) and record results before EAs use the live one
+- [ ] Check the scan rules (travel / pack email keywords, external-meeting detection) against real mail
+- [ ] Decide who reviews pending task files and when new types move into standard-tasks.json
 
 **Pilot & beyond**
 - [ ] Record each pilot EA's baseline time per task before the pilot starts

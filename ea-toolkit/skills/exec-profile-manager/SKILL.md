@@ -32,9 +32,18 @@ Work out which mode the EA wants. Ask if it is unclear.
    (one-off, or out of date).
 3. Output the cleaned-up profile.
 
+### E. Merge tasks written back from EA Desk
+1. Read `partners/<name>.pending-tasks.md` if it exists (EA Desk writes it when an EA
+   creates a new task type for the partner).
+2. Show each task block. Ask the EA: add it to `## Partner-specific tasks`, change it, or drop it.
+3. Output the updated profile section, and tell the EA to delete the pending file once merged.
+4. If a task type looks useful for every partner, suggest adding it to the plugin's
+   `standard-tasks.json` instead (the EA Ops lead decides).
+
 ### D. Quarterly health check
 For each profile the EA asks about (or all of them in `partners/`):
 - Overdue "Next review" date
+- A `.pending-tasks.md` file waiting to be merged (mode E)
 - Sections that just repeat the firm standard (suggest deleting them)
 - Anything that looks like a secret (passport, card or loyalty numbers) → flag for removal
 - Contradictions between Hard rules and other sections

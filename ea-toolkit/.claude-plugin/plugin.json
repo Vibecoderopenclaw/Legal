@@ -1,6 +1,6 @@
 {
   "name": "ea-toolkit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Executive assistant skills for partners and MDs: layered firm standard, practice and partner profiles, with skills that ask only for what is missing.",
   "author": { "name": "EA Operations" }
 }

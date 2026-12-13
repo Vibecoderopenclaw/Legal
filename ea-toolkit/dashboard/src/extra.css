@@ -1,0 +1,27 @@
+
+.mode{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#ffd27a;color:#2b1d00;margin-left:2px}
+.empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92%);padding:22px}
+.empty h3{margin:0 0 4px;font-size:22px}
+.form{display:grid;gap:10px;margin-top:12px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.form input,.form select,.form textarea{min-height:44px;border-radius:12px;border:1px solid var(--edge);background:rgba(8,14,20,.55);padding:8px 12px;font-size:16px;color:var(--ink)}
+.form select option{background:#132130}
+.form .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:var(--glass2);font-weight:700}
+.btn.pri{background:var(--ice);color:#0d1a26;border:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.add{position:absolute;right:8px;top:4px;justify-content:flex-end;display:flex;gap:8px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:9;background:rgba(5,10,15,.6);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal>div{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px}
+.block{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:rgba(8,14,20,.55);border:1px solid var(--edge);border-radius:12px;padding:12px;margin:8px 0;overflow-x:auto}
+.case{border:1px solid var(--edge);border-radius:14px;background:var(--glass2);padding:12px 14px;display:grid;gap:6px}
+.case .row small{color:var(--mut)}
+.case p{margin:0;font-size:13px;color:var(--mut)}
+.res-pass{color:#8fe3b0;font-weight:800}.res-fail{color:var(--warn);font-weight:800}.res-none{color:var(--dim);font-weight:700}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.sum div{background:var(--glass2);border:1px solid var(--edge);border-radius:14px;padding:10px 12px}
+.sum b{display:block;font-size:26px}
+.src{font-size:11px;color:var(--dim);margin-left:6px}
+@media (max-width:760px){.empty{position:static;transform:none;width:auto;margin-top:8px}.add{position:static;margin-top:10px;justify-content:flex-start}}
+.tl .btns button,.msgs .btn{width:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px}

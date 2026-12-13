@@ -1,0 +1,28 @@
+{
+  "version": "0.3.0",
+  "note": "Source of truth for standard EA tasks. The skills implement them; the EA Desk dashboards are built from this file (scripts/build-dashboards.py).",
+  "firm": {
+    "hard": ["Never send, accept, book or pay without EA confirmation", "Matter codes, not client details, in invite titles", "No secrets in profiles (use the vault)", "Flagged conflict or sensitive client: escalate to the partner"],
+    "brief": ["Purpose & outcome", "Attendees", "Last 3 interactions", "Open items by matter code", "Talking points", "Logistics", "Due 08:00 on the day · 1 page"],
+    "must": ["Anything with clients", "Spend over the firm limit", "Weekend or evening events", "Anything mentioning a conflict"],
+    "may": ["Accept internal meetings", "Book travel within policy"]
+  },
+  "practices": {
+    "m-and-a": {"name": "M&A", "hard": ["Deal code names only in subjects", "Data room access: partner checks"], "brief": ["Add: Deal status", "Due 17:00 the day before"]},
+    "litigation": {"name": "Litigation", "hard": ["Court deadlines are P1 and double-confirmed", "Never move a hearing-related meeting without approval"], "brief": ["Add: Key dates"]},
+    "other": {"name": "Other / not set", "hard": [], "brief": []}
+  },
+  "tasks": [
+    {"type": "prep", "name": "Meeting prep", "skill": "meeting-prep", "auto": "Each external meeting in the partner's calendar", "filter": "meetings",
+     "steps": [["load","Load profile layers","Firm standard, practice and partner. Hard rules stack."],["pull","Find the meeting","Pull the invite: time, place, attendees, agenda.","calendar"],["ask","Ask only for gaps","What outcome does the partner want from this meeting?"],["pull","Gather context","Last 3 interactions, open items, linked documents. CRM not connected.","mail"],["claude","Draft the brief","Merged sections, order and length."],["check","Check flags","Hard rules, delegation limits, delivery time."],["push","Deliver","Copy into Outlook or Word, or push as a draft."],["pref","Save a preference","Only if it will repeat."]]},
+    {"type": "triage", "name": "Inbox triage", "skill": "inbox-triage", "auto": "Once a day, created when the inbox is scanned", "filter": "tasks",
+     "steps": [["load","Load profile layers","VIPs, P1–P3 rules, tone."],["pull","Pull the inbox","Since the last sweep.","mail"],["claude","Classify & draft replies","P1/P2/P3, decisions first, replies in the partner's voice."],["check","Check flags","Client emails sent by the partner only? Court dates double-confirmed?"],["push","Send summary & drafts","Summary to the partner; drafts stay in Outlook for review."],["pref","Save a preference","Only if it will repeat."]]},
+    {"type": "travel", "name": "Travel planning", "skill": "travel-planning", "auto": "Emails about flights, hotels or itineraries", "filter": "travel",
+     "steps": [["load","Load profile layers","Class, seat, layover, hotel, spend limit."],["pull","Trip basics","Meetings, dates and free time from the calendar.","calendar"],["ask","Ask only for gaps","Where are the meetings, and are the dates fixed?"],["check","Check policy & limits","Over-limit and client trips need the partner's approval."],["claude","Options & itinerary","3 options against the rules, plus booking request text."],["push","Approval & booking request","Approval to the partner, then the request to the travel desk. Nothing is booked here."],["pref","Save a preference","Only if it will repeat."]]},
+    {"type": "pack", "name": "Board / meeting pack", "skill": "board-pack", "auto": "Emails about board, committee or meeting papers", "filter": "deadlines",
+     "steps": [["load","Load profile layers","Template, cover note, naming."],["pull","Gather papers","From the SharePoint meeting folder.","files"],["claude","Build agenda & index","Cover note, agenda, papers index, minutes template."],["check","Quality check","Missing or out-of-date papers, restricted items."],["push","Chase list","Email draft to paper owners."],["pref","Save a preference","Only if it will repeat."]]},
+    {"type": "profile", "name": "Partner profile setup", "skill": "exec-profile-manager", "auto": "When a partner has no profile loaded", "filter": "tasks",
+     "steps": [["load","Load firm + practice","The defaults the partner may differ from.","files"],["ask","Interview: differences only","Where does the partner differ from the firm and practice defaults?"],["ask","Hard rules & delegation","Any hard rules or limits that differ? (pending partner sign-off)"],["claude","Write the profile file","partners/firstname-lastname.md"],["push","Save & get sign-off","Save to EA-Profiles; partner signs off."]]}
+  ],
+  "custom_template": [["load","Load profile layers","Check hard rules and limits first."],["do","{step}",""],["claude","Draft with Claude","Optional: any text this task needs."],["check","Check flags","Hard rules and EA-must-check items."],["push","Finish","Copy or push the result. Nothing is sent from here."]]
+}

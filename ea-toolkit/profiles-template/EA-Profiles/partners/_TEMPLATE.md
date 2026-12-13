@@ -47,5 +47,12 @@ Partner sign-off: <<date>> | Last reviewed: <<YYYY-MM>> | Next review: <<YYYY-MM
 - EA may: <<...>>
 - EA must check: <<...>>
 
+## Partner-specific tasks (added by EAs from EA Desk, reviewed with the profile)
+### <<Task name>>
+- When: <<what triggers it>>
+- Steps:
+  1. <<step>>
+- Added: <<YYYY-MM>> by <<EA>>
+
 ## Learned preferences (proposed by skills, approved by EA, reviewed monthly)
 - <<YYYY-MM>>: <<preference>>

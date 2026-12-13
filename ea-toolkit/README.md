@@ -15,7 +15,8 @@ Copy it into your work environment, change the placeholders, and pilot it.
 | `docs/` | Build plan, governance, connector plan, rollout checklist | Your project folder |
 | `evals/` | Test cases for each skill | Your project folder |
 | `scripts/package-skills.sh` | Zips each skill for upload | Run locally (or zip by hand) |
-| `dashboard/` | EA Desk dashboard artifact + setup guide | Published as a Claude artifact |
+| `standard-tasks.json` | The standard EA tasks (source for skills and dashboards) | Stays in the plugin |
+| `dashboard/` | EA Desk live dashboard + test lab (built from `dashboard/src`) + setup guide | Two Claude artifacts |
 
 ## How it works: the layers
 

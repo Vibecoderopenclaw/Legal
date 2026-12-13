@@ -1,51 +1,63 @@
-# EA Desk dashboard: setup in the work environment
+# EA Desk dashboards: setup in the work environment
 
-`index.html` is a Claude artifact (a web page hosted on claude.ai). Out of the box
-it runs on **fictional sample data**: two partners (Jane Smith, M&A; Raj Patel,
-Litigation), their day, emails and standard tasks.
+There are two dashboards, built from one source (`dashboard/src/`) by
+`scripts/build-dashboards.py`:
 
-## What the EA does on it
-1. Choose the partner they support (top right).
-2. See that partner's day on the timeline: meetings, P1 emails, travel and
-   deadlines. Filter with the pills.
-3. Check today's overview: P1 emails, approvals waiting, tasks done, rules met.
-4. Open a task (the active task card, a timeline pin, an email, or the Tasks view)
-   and follow its steps, the same steps as the matching skill:
-   - **Load**: merged profile (firm → practice → partner), hard rules, limits
-   - **Pull**: from Outlook, Calendar or SharePoint
-   - **Ask**: only the missing facts
-   - **Claude**: drafts the brief, triage summary, travel options, pack or profile
-   - **Check**: hard rules and the "EA must check" items
-   - **Push**: copy into Outlook, or push to Outlook drafts if a write tool is set
-   - **Learn**: copies a dated line for the partner's Learned preferences
-5. Progress is saved to the artifact's shared store, so the backup EA sees the same steps.
+| | `dashboard/live/` (EA Desk) | `dashboard/test/` (EA Desk test lab) |
+|---|---|---|
+| For | EAs, day to day | Whoever tests a change before EAs get it |
+| Data | Real only: Microsoft 365 + what EAs add | Fictional sample partners (Jane, Raj) + anything testers add |
+| Extra | — | Test lab: test cases from `evals/test-cases.json`, Pass/Fail + notes (shared), "Simulate a new EA" |
 
-## Switching from sample data to live Microsoft 365 (Claude does this at work)
+Publish them as **two separate artifacts**: their data stores are separate, so test
+data never reaches the live one.
+
+## How the live dashboard works
+1. **Finds who the EA supports.** Partners are linked to the signed-in EA's id. If
+   none are linked, the EA sees "Who do you support?" and adds the partner (name, role,
+   practice, mailbox). If the `profiles` tool is set, "Find me in EA-Profiles" suggests them.
+2. **Scans the inbox.** After a partner is added (or picked), it scans their inbox and
+   calendar and creates tasks from the plugin's **standard tasks** (`standard-tasks.json`):
+   - Inbox triage: one per day
+   - Meeting prep: each external meeting
+   - Travel: emails about flights, hotels, itineraries
+   - Board pack: emails about board, committee or papers
+   - Profile setup: when no partner profile is loaded
+3. **EAs add tasks that weren't pulled.** "+ Add task" offers the standard tasks, the
+   partner's own task types, or **New task type…** (name, when it happens, steps).
+4. **New task types are written back to the partner's .md.** The dashboard produces the
+   block for `## Partner-specific tasks` in `partners/<name>.md`:
+   - **Copy**: the EA pastes it into the profile.
+   - **Push** (if `writeFile` is set): writes `partners/<name>.pending-tasks.md`. It never
+     overwrites the profile. `exec-profile-manager` merges it at the next review.
+5. Each task opens its steps (Load, Pull, Ask, Do, Claude, Check, Push, Learn).
+   Progress is shared with the EA team.
+
+## Changing standard tasks
+Edit `standard-tasks.json` in the plugin, run `python3 scripts/build-dashboards.py`, and
+republish both dashboards. (The dashboards can't read the plugin at runtime, so the
+catalog is built into the page.)
+
+## Wiring Microsoft 365 (Claude does this at work)
 
 Ask Claude in your work environment:
 
-> Open the EA Desk artifact (or publish `ea-toolkit/dashboard/index.html` as a new
-> artifact). Look at my Microsoft 365 connector's tools. In the `M365` settings at
-> the top of the page's script, set the server display name and, for `mail`,
-> `calendar`, `files` and (optionally) `draft`, the exact tool name and the input
-> that reads the **partner's** mailbox/calendar (delegated), then declare those
-> tools in the page's `mcp` capability alongside `db` and `sample`. Don't guess
-> tool arguments: use the tool's schema. Test one pull for each and show me.
+> Publish `ea-toolkit/dashboard/test/index.html` and `dashboard/live/index.html` as two
+> artifacts (or update the existing ones). Look at my Microsoft 365 connector's tools. In
+> `dashboard/src/app.js`, fill in the `M365` settings: the server display name and, for
+> `mail`, `calendar`, `files`, and optionally `profiles`, `draft` and `writeFile`, the exact
+> tool name and input. Use the placeholders `{{partnerEmail}}`, `{{partnerName}}`,
+> `{{date}}`, `{{subject}}`, `{{body}}`, `{{path}}` and `{{content}}` where the tool's
+> schema needs them. Don't guess arguments: read the schema. Rebuild, declare those tools in
+> each artifact's `mcp` capability alongside `db`, `sample` and `user`, then use the TEST
+> LAB's Connections view to test each tool before publishing the live one.
 
 Notes for Claude:
-- The page already handles each connector error code with its own message
-  (reconnect, not connected, not allowed, unavailable, tool error).
-- `parseEmails()` maps common mail shapes (`value[]`, `messages[]`, `from.emailAddress.name`,
-  `subject`, `receivedDateTime`). Adjust it to the real payload.
-- Pulled data for a step is summarised by Claude (`sample`) for that task.
-- **Partner data is still sample data**: profiles, events and tasks are built into
-  the page. Phase 2: read the profiles from SharePoint `EA-Profiles/` (files tool),
-  build events from the calendar pull, and build tasks from the standard task rules.
-- Push never sends. "Push to Outlook drafts" appears only if a `draft` tool is set.
-  The EA reviews and sends from Outlook.
+- `parseEmails()` and `parseEvents()` map common Graph-style shapes. Adjust them to the real payloads.
+- Every connector error code has its own message. Push never sends anything.
+- `writeFile` must only ever write the `.pending-tasks.md` file, never the profile itself.
 
 ## Data and access
-- Shared progress (`db`): step ticks and text per task are readable and editable by
-  people the artifact is shared with. Share it with the EA team only.
-- Don't paste secrets into steps. Matter codes rather than client names where the
-  practice requires it.
+- Share the live dashboard with the EA team only. Partners, tasks and step progress are
+  visible to everyone it's shared with.
+- Store only ids for people (the page does), and no secrets in task notes.
