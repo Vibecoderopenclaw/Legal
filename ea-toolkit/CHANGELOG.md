@@ -1,4 +1,7 @@
 # Changelog
+## 0.3.1
+- Dashboards: background picker with 7 themes (Frost, Aurora, City at night, Deep ocean, Winter forest, Desert dusk, Graphite), each with its own accent colour; saved per person in their browser
+
 ## 0.3.0
 - Two dashboards: live (finds or adds the partner, scans inbox, add tasks, write new task types back) and test lab (sample data, test cases, connector tests)
 - Added standard-tasks.json (plugin task catalog), evals/test-cases.json, build-dashboards.py

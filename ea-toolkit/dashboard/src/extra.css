@@ -25,3 +25,13 @@
 .src{font-size:11px;color:var(--dim);margin-left:6px}
 @media (max-width:760px){.empty{position:static;transform:none;width:auto;margin-top:8px}.add{position:static;margin-top:10px;justify-content:flex-start}}
 .tl .btns button,.msgs .btn{width:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px}
+
+.bgbtn{width:46px;height:46px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;color:var(--ink);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.bgbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.bgcard{position:relative;border:2px solid transparent;border-radius:16px;padding:0;overflow:hidden;background:#0a121b;text-align:left;min-height:120px}
+.bgcard[aria-pressed=true]{border-color:var(--ice)}
+.bgcard .pv{position:absolute;inset:0}
+.bgcard .pv svg{position:absolute;inset:0;width:100%;height:100%}
+.bgcard b{position:absolute;left:10px;bottom:8px;font-size:14px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.bgcard i{position:absolute;right:10px;bottom:10px;width:14px;height:14px;border-radius:50%;background:var(--a);box-shadow:0 0 0 2px rgba(255,255,255,.5)}
