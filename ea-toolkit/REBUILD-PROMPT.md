@@ -1,5 +1,9 @@
 # Rebuild prompt
 
+> **Want an identical copy, dashboards and all?** Use `REBUILD-EXACT.md` instead. It
+> carries every file of the toolkit, including the dashboard code, with fingerprint checks.
+> This prompt describes the toolkit, so Claude writes its own version, which will differ.
+
 Paste everything below the line into Claude in your work environment. It works
 on its own: if you couldn't bring the zip across, it rebuilds the whole framework.
 If you did bring the zip, attach it as well, and Claude will check the files
