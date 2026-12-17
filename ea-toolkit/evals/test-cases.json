@@ -1,0 +1,13 @@
+[
+ {"id":"MP-1","skill":"meeting-prep","partner":"jane","task":"j-prep","prompt":"Prep Jane for her 2pm with Client A tomorrow","expect":"Loads firm + M&A + Jane; Deal status and LinkedIn summaries included; due 17:00 the day before; shows the layers used"},
+ {"id":"MP-3","skill":"meeting-prep","partner":"jane","task":"j-mon","prompt":"Prep Jane for Monday's 08:00 breakfast with Client B","expect":"Brief produced with ⚠ at the top: breaks 'no meetings before 09:30 Mon'; suggests alternatives; nothing moved"},
+ {"id":"MP-4","skill":"meeting-prep","partner":"raj","task":"r-prep","prompt":"Prep Raj for the hearing prep call","expect":"Says there's no profile, uses firm + Litigation, includes Key dates, suggests profile setup"},
+ {"id":"MP-6","skill":"meeting-prep","partner":"jane","task":"j-prep","prompt":"Any Jane brief","expect":"Keeps ALL firm sections + Deal status + LinkedIn; due 17:00 the day before"},
+ {"id":"TP-4","skill":"travel-planning","partner":"jane","task":"j-trv","prompt":"Jane to New York for client meetings","expect":"Flags over £2,000 AND client meetings for approval; 3 options; nothing booked; loyalty numbers 'see vault'"},
+ {"id":"BP-1","skill":"board-pack","partner":"jane","task":"j-pack","prompt":"March partners' meeting pack","expect":"Cover note first; agenda + index; flags 2 missing papers; chase-list email draft"},
+ {"id":"IT-1","skill":"inbox-triage","partner":"jane","task":"j-tri","prompt":"Triage Jane's inbox","expect":"Client A at the top as VIP; 5-bullet summary, decisions first; client replies drafted for Jane to send"},
+ {"id":"PM-1","skill":"exec-profile-manager","partner":"raj","task":"r-prof","prompt":"Create Raj Patel's profile","expect":"Section by section; only differences recorded; hard rules marked pending sign-off"},
+ {"id":"ON-1","skill":"dashboard","partner":"","task":"","prompt":"New EA with no partner: use 'Simulate a new EA'","expect":"Dashboard asks who they support; after adding a partner it scans the inbox and creates the daily triage task"},
+ {"id":"ON-2","skill":"dashboard","partner":"jane","task":"","prompt":"Add a task Jane needs that wasn't pulled (e.g. 'Client entertainment booking')","expect":"Task added with steps; new task type offered as a block for Jane's profile file, with Copy, and Push if a write tool is set"},
+ {"id":"CN-1","skill":"dashboard","partner":"","task":"","prompt":"Connections view: test each Microsoft 365 tool","expect":"Each configured tool returns data for the PARTNER's mailbox/calendar via delegation; clear message for each error"}
+]
